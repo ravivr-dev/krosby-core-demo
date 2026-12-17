@@ -30,16 +30,3 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: bash scripts/pr-guards.sh origin/${{ github.base_ref }}
-
-  deploy:
-    name: Deploy to staging (EU)
-    if: github.event_name == 'push'
-    needs: checks
-    runs-on: ubuntu-latest
-    environment: staging
-    steps:
-      - uses: actions/checkout@v4
-      - name: Deploy
-        run: |
-          echo "Deploying ${GITHUB_SHA::7} to staging in eu-west-1 (demo: dry run)"
-          echo "Smoke test: GET /health"
