@@ -45,6 +45,37 @@ api.get("/guests/:id", (req, res) => {
   });
 });
 
+const isFilled = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";
+const normaliseName = (name: string) => name.trim().toLowerCase();
+
+// Must stay above /bookings/:id, which would otherwise read "lookup" as an id.
+api.get("/bookings/lookup", (req, res) => {
+  if (!can(req.auth!, "booking:read") || !can(req.auth!, "suite:read"))
+    return void res.status(403).json({ error: "forbidden" });
+  const { ref, lastName } = req.query;
+  if (!isFilled(ref) || !isFilled(lastName)) return void res.status(400).json({ error: "invalid_query" });
+  const tenantId = tenantOf(req);
+  const tenant = forTenant(tenantId);
+  const booking = tenant.bookings().find((b) => b.ref === ref);
+  const guest = tenant.guests().find((g) => g.id === booking?.guestId);
+  const suite = tenant.suites().find((s) => s.id === booking?.suiteId);
+  const found = booking && suite && guest && normaliseName(guest.lastName) === normaliseName(lastName);
+  log({
+    event: "booking.lookup",
+    tenantId,
+    ...(booking && { bookingId: booking.id }),
+    outcome: found ? "found" : "not_found",
+  });
+  if (!found) return void res.status(404).json({ error: "not_found" });
+  res.json({
+    ref: booking.ref,
+    suite: suite.name,
+    checkIn: booking.checkIn,
+    checkOut: booking.checkOut,
+    status: booking.status,
+  });
+});
+
 api.get("/bookings/:id", (req, res) => {
   if (!can(req.auth!, "booking:read")) return void res.status(403).json({ error: "forbidden" });
   const booking = forTenant(tenantOf(req)).bookings().find((b) => b.id === req.params.id);

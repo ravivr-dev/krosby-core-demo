@@ -19,4 +19,5 @@ missing from the registry fails the build.
 | `GET /api/suites/:id` | all roles | |
 | `GET /api/suites/:id/availability?from=&to=` | all roles | needs `suite:read` and `booking:read`; `from` is check-in, `to` is check-out (`YYYY-MM-DD`), check-out day is free; returns only `suiteId`, `from`, `to`, `available`; 400 for invalid dates |
 | `GET /api/guests/:id` | owner, staff | not the receptionist agent; returns only `id`, `firstName`, `lastName`, `email`, `phone` |
+| `GET /api/bookings/lookup?ref=&lastName=` | all roles | needs `booking:read` and `suite:read`; `ref` matches exactly, `lastName` ignores case and surrounding spaces; returns only `ref`, `suite` (name), `checkIn`, `checkOut`, `status`; 400 if either is missing; same 404 for an unknown ref, another tenant's ref or a wrong last name; logged as `booking.lookup` with booking id and outcome |
 | `GET /api/bookings/:id` | all roles | returns only `id`, `ref`, `suiteId`, `guestId`, `checkIn`, `checkOut`, `status` |
