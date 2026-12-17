@@ -18,5 +18,10 @@ export const tenantRoutes: TenantRoute[] = [
     probe: `/api/suites/${seed.suiteA}/availability?from=2027-01-11&to=2027-01-13`,
   },
   { method: "GET", path: "/guests/:id", probe: `/api/guests/${seed.guestA}` },
+  {
+    method: "GET",
+    path: "/bookings/lookup",
+    probe: `/api/bookings/lookup?ref=${seed.bookingRefOnlyInA}&lastName=Dubois`,
+  },
   { method: "GET", path: "/bookings/:id", probe: `/api/bookings/${seed.bookingA}` },
 ];
