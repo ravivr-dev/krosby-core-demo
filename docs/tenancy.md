@@ -17,5 +17,6 @@ missing from the registry fails the build.
 | Route | Who | Notes |
 |---|---|---|
 | `GET /api/suites/:id` | all roles | |
+| `GET /api/suites/:id/availability?from=&to=` | all roles | needs `suite:read` and `booking:read`; `from` is check-in, `to` is check-out (`YYYY-MM-DD`), check-out day is free; returns only `suiteId`, `from`, `to`, `available`; 400 for invalid dates |
 | `GET /api/guests/:id` | owner, staff | not the receptionist agent; returns only `id`, `firstName`, `lastName`, `email`, `phone` |
 | `GET /api/bookings/:id` | all roles | returns only `id`, `ref`, `suiteId`, `guestId`, `checkIn`, `checkOut`, `status` |
