@@ -17,5 +17,5 @@ missing from the registry fails the build.
 | Route | Who | Notes |
 |---|---|---|
 | `GET /api/suites/:id` | all roles | |
-| `GET /api/guests/:id` | owner, staff | not the receptionist agent |
-| `GET /api/bookings/:id` | all roles | |
+| `GET /api/guests/:id` | owner, staff | not the receptionist agent; returns only `id`, `firstName`, `lastName`, `email`, `phone` |
+| `GET /api/bookings/:id` | all roles | returns only `id`, `ref`, `suiteId`, `guestId`, `checkIn`, `checkOut`, `status` |
