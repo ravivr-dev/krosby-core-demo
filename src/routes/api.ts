@@ -23,12 +23,26 @@ api.get("/guests/:id", (req, res) => {
   const guest = forTenant(tenantId).guests().find((g) => g.id === req.params.id);
   if (!guest) return void res.status(404).json({ error: "not_found" });
   log({ event: "guest.read", tenantId, guestId: guest.id });
-  res.json(guest);
+  res.json({
+    id: guest.id,
+    firstName: guest.firstName,
+    lastName: guest.lastName,
+    email: guest.email,
+    phone: guest.phone,
+  });
 });
 
 api.get("/bookings/:id", (req, res) => {
   if (!can(req.auth!, "booking:read")) return void res.status(403).json({ error: "forbidden" });
   const booking = forTenant(tenantOf(req)).bookings().find((b) => b.id === req.params.id);
   if (!booking) return void res.status(404).json({ error: "not_found" });
-  res.json(booking);
+  res.json({
+    id: booking.id,
+    ref: booking.ref,
+    suiteId: booking.suiteId,
+    guestId: booking.guestId,
+    checkIn: booking.checkIn,
+    checkOut: booking.checkOut,
+    status: booking.status,
+  });
 });
