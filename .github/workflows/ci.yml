@@ -1,0 +1,45 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    name: Typecheck and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Unit and integration tests
+        run: npx vitest run --exclude 'tests/acceptance/**'
+      - name: Acceptance tests (cross-tenant read on every tenant route)
+        run: npm run test:acceptance
+
+  guards:
+    name: Rule-file guards
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: PR size, acceptance tests untouched, out-of-scope list
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash scripts/pr-guards.sh origin/${{ github.base_ref }}
+
+  deploy:
+    name: Deploy to staging (EU)
+    if: github.event_name == 'push'
+    needs: checks
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy
+        run: |
+          echo "Deploying ${GITHUB_SHA::7} to staging in eu-west-1 (demo: dry run)"
+          echo "Smoke test: GET /health"

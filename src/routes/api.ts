@@ -1,0 +1,34 @@
+import { Router } from "express";
+import { requireAuth, tenantOf } from "../auth.ts";
+import { can } from "../permissions.ts";
+import { forTenant } from "../store.ts";
+import { log } from "../log.ts";
+
+export const api = Router();
+api.use(requireAuth);
+
+// Pattern for every tenant route: tenant from token, permission check,
+// read through forTenant(), 404 (never 403) for objects outside the tenant.
+
+api.get("/suites/:id", (req, res) => {
+  if (!can(req.auth!, "suite:read")) return void res.status(403).json({ error: "forbidden" });
+  const suite = forTenant(tenantOf(req)).suites().find((s) => s.id === req.params.id);
+  if (!suite) return void res.status(404).json({ error: "not_found" });
+  res.json({ id: suite.id, name: suite.name, city: suite.city });
+});
+
+api.get("/guests/:id", (req, res) => {
+  if (!can(req.auth!, "guest:read")) return void res.status(403).json({ error: "forbidden" });
+  const tenantId = tenantOf(req);
+  const guest = forTenant(tenantId).guests().find((g) => g.id === req.params.id);
+  if (!guest) return void res.status(404).json({ error: "not_found" });
+  log({ event: "guest.read", tenantId, guestId: guest.id });
+  res.json(guest);
+});
+
+api.get("/bookings/:id", (req, res) => {
+  if (!can(req.auth!, "booking:read")) return void res.status(403).json({ error: "forbidden" });
+  const booking = forTenant(tenantOf(req)).bookings().find((b) => b.id === req.params.id);
+  if (!booking) return void res.status(404).json({ error: "not_found" });
+  res.json(booking);
+});
