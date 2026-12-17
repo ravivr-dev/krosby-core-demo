@@ -12,6 +12,11 @@ export interface TenantRoute {
 
 export const tenantRoutes: TenantRoute[] = [
   { method: "GET", path: "/suites/:id", probe: `/api/suites/${seed.suiteA}` },
+  {
+    method: "GET",
+    path: "/suites/:id/availability",
+    probe: `/api/suites/${seed.suiteA}/availability?from=2027-01-11&to=2027-01-13`,
+  },
   { method: "GET", path: "/guests/:id", probe: `/api/guests/${seed.guestA}` },
   { method: "GET", path: "/bookings/:id", probe: `/api/bookings/${seed.bookingA}` },
 ];
